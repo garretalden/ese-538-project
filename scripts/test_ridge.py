@@ -38,6 +38,8 @@ class RidgeTests(unittest.TestCase):
         self.assertEqual(len(origins), 1240)
         self.assertEqual(xv.shape, (1240, LAG))
         self.assertLessEqual(max(close).year, 2020)
+        self.assertEqual(str(sessions[origins[0] + 10]), '2016-01-15')
+        self.assertIn(10, fitting)
         for h, indices in fitting.items():
             self.assertTrue(all(sessions[i+h] <= CUTOFF for i in indices))
             self.assertEqual(training[h][0].shape[1], LAG)

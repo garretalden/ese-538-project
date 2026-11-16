@@ -1,6 +1,6 @@
 {
   "source_sha256": "a9742d4deab98f7644bda10df92db0b6afbca17ccc8b64139c52ad2ca0963d42",
-  "generated_utc": "2026-11-09T20:26:51.218967+00:00",
+  "generated_utc": "2026-11-16T16:18:12.076968+00:00",
   "calendar_version": "5.6.0",
   "horizons": [
     5,
@@ -41,5 +41,5 @@
     "common_origins_all_horizons": true,
     "explicit_example_dates_match": true
   },
-  "status": "Timing checks executed; model results are generated separately by train_ridge.py; bootstrap remains planned"
+  "status": "Timing checks executed; model results are generated separately by train_ridge.py; validation bootstrap is generated separately by bootstrap_validation.py"
 }

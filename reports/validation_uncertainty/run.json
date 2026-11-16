@@ -1,0 +1,25 @@
+{
+  "seed": 538,
+  "replicates": 2000,
+  "block_lengths": [
+    20,
+    40,
+    60
+  ],
+  "block_counts": {
+    "20": 1221,
+    "40": 1201,
+    "60": 1181
+  },
+  "origins": 1240,
+  "first_origin": "2015-12-31",
+  "last_origin": "2020-12-02",
+  "calendar_version": "5.6.0",
+  "numpy_version": "2.5.4",
+  "input_sha256": {
+    "predictions.csv": "d34bb3b5cd54435b4da9d463f6f8768b5e16e2e036bae840421fcf0fb23536be",
+    "metrics.csv": "d7e09af09a45a81ffa5f0b189283c14912f5417826e9ae639d203c4281eaa33b",
+    "run.json": "c2004e390059e49290b35a3c0602bcd80633e26f7373029e2b200fc4e86c6737"
+  },
+  "final_test_evaluated": false
+}

@@ -22,7 +22,7 @@ from sklearn.preprocessing import StandardScaler
 from check_evaluation import complete_window, write_csv
 
 ROOT = Path(__file__).resolve().parents[1]
-HORIZONS = (5, 20)
+HORIZONS = (5, 10, 20)
 LAG = 20
 ALPHAS = (0.1, 1.0, 10.0, 100.0)
 CUTOFF = date(2015, 12, 31)
@@ -70,7 +70,7 @@ def load_design():
     assert all(CUTOFF < sessions[i+h] <= END for i in validation for h in HORIZONS)
     fitting = {h: [i for i in range(len(sessions))
                    if complete_window(sessions, available, i, LAG, h) and sessions[i+h] <= CUTOFF]
-               for h in (1, 5, 20)}
+               for h in (1, 5, 10, 20)}
     def inputs(indices):
         return np.array([[close[d] for d in sessions[i-LAG+1:i+1]] for i in indices])
     training = {h: (inputs(indices), np.array([close[sessions[i+h]] for i in indices]))
@@ -80,12 +80,12 @@ def load_design():
 
 
 def validation_table(metrics):
-    lines = ['| Model | 5-day horizon | 20-day horizon |',
-             '| --- | ---: | ---: |']
+    lines = ['| Model | 5-session horizon | 10-session horizon | 20-session horizon |',
+             '| --- | ---: | ---: | ---: |']
     for strategy, label in [('persistence', 'Persistence'), ('recursive', 'Recursive ridge'), ('direct', 'Direct ridge')]:
         values = [next(float(r['mae']) for r in metrics
                        if r['strategy'] == strategy and int(r['horizon']) == h) for h in HORIZONS]
-        lines.append(f'| {label} | {values[0]:.6f} | {values[1]:.6f} |')
+        lines.append(f'| {label} | {values[0]:.6f} | {values[1]:.6f} | {values[2]:.6f} |')
     return 'Validation MAE (VIX points); 1,240 common origins per horizon.\n\n' + '\n'.join(lines)
 
 
@@ -113,11 +113,11 @@ def main():
                 scores = {k: float(np.mean(np.abs(targets[k] - (forecasts[:, k-1] if strategy == 'recursive' else forecasts))))
                           for k in (HORIZONS if strategy == 'recursive' else (h,))}
                 candidates.append({'strategy': strategy, 'training_horizon': h, 'alpha': alpha,
-                    'selection_mae': float(np.mean(list(scores.values()))),
-                    'mae_5': scores.get(5, ''), 'mae_20': scores.get(20, ''),
+                    'selection_mae': float(np.mean([scores[k] for k in (5, 20)])) if strategy == 'recursive' else scores[h],
+                    'mae_5': scores.get(5, ''), 'mae_10': scores.get(10, ''), 'mae_20': scores.get(20, ''),
                     'training_cases': len(x), 'validation_cases': len(origins)})
     selected = {}
-    for strategy, h in [('recursive', 1), ('direct', 5), ('direct', 20)]:
+    for strategy, h in [('recursive', 1), ('direct', 5), ('direct', 10), ('direct', 20)]:
         chosen = min((r for r in candidates if r['strategy'] == strategy and r['training_horizon'] == h),
                      key=lambda r: (r['selection_mae'], -r['alpha']))
         selected[(strategy, h)] = chosen['alpha']
@@ -190,7 +190,7 @@ def main():
     lines = '\n'.join(f"- {r['strategy'].capitalize()}, {r['horizon']} days: **{r['mae']:.6f} VIX points**; n={r['cases']:,}; alpha={r['alpha'] if r['alpha'] is not None else 'not applicable'}." for r in metrics)
     report = f'''# Part 4 — Working baseline and ridge validation
 
-Three fitted ridge models produce four strategy/horizon results: one shared one-day recursive model rolled to 5 and 20 sessions, and two direct models. Persistence provides a parameter-free reference.
+Four fitted ridge models produce six ridge strategy/horizon results: one shared one-day recursive model rolled to 5, 10, and 20 sessions, and three direct models. Persistence provides a parameter-free reference.
 
 ## Actual validation results
 
@@ -200,7 +200,7 @@ The training period is January 1990–December 2015. Validation targets lie with
 
 ## Selection and interpretation
 
-Use 20 raw CLOSE inputs including the origin, standardized using each model's eligible training examples only. An intercept is fitted. Search alpha values 0.1, 1, 10, and 100. Select each direct model by its own horizon's MAE; select the shared recursive model by equal-weight mean MAE at 5 and 20. Exact ties prefer larger alpha. All candidate results are in `candidate_scores.csv`; these are validation-selected scores, not independent estimates from the reserved test. No uncertainty intervals or significance claims are made.
+Use 20 raw CLOSE inputs including the origin, standardized using each model's eligible training examples only. An intercept is fitted. Search alpha values 0.1, 1, 10, and 100. Select each direct model by its own horizon's MAE; select the shared recursive model by equal-weight mean MAE at 5 and 20. Exact ties prefer larger alpha. All candidate results are in `candidate_scores.csv`; these are validation-selected scores, not independent estimates from the reserved test. Paired uncertainty intervals and block-length sensitivity are reported separately in `../validation_uncertainty/`.
 
 The calendar convention and exclusions from Part 3 are retained. Missing or disputed windows are excluded, observations on joint calendar closures are unused, and the raw CSV is unchanged. Training labels must mature by December 31, 2015; training sample counts differ by target horizon. No future observed values enter a recursive rollout: each predicted raw CLOSE is appended before the next step's fixed preprocessing.
 

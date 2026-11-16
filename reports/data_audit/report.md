@@ -38,9 +38,11 @@ The file supplies dates without timestamps or timezone metadata. No timezone con
 
 The planned study uses 1990–2025 and excludes 2026 onward. Structural and numeric-validity checks cover the entire loaded file, including reserved test rows. This audit does not compute test price distributions, plots, forecast errors, or model-selection statistics. The 2021–2025 test period remains reserved for final forecasting evaluation.
 
-## Unresolved alignment issue
+## Chosen session-alignment policy
 
-Trading-day horizons require a documented treatment of the remaining calendar discrepancies. This check strengthens the earlier weekday screen by recognizing calendar holidays and extraordinary closures, but package rules can be incomplete for historical periods and exchange sessions need not exactly match index-publication dates. Review primary/reference disagreements and remaining exceptions before treating row offsets as trading-session horizons. No flagged date is automatically inserted or deleted.
+For modeling, the session timeline is the union of the CBOE_Index_Options and NYSE calendars. A retained input-to-target window must have an observed VIX value on every session in the window, and the two calendars must agree on every session in that window. Horizons count sessions on this timeline, not rows of available observations. Windows containing a missing or disputed session are excluded; missing values are not interpolated or forward-filled. Observations on dates when both calendars are closed are unused for modeling. The source file is not modified.
+
+This policy excludes windows spanning the four missing sessions supported by both calendars (1991-03-01, 1997-01-31, 1997-11-26, and 1999-12-31), as well as the calendar disagreements on 2001-09-11 through 2001-09-14. These are examples from the frozen audit, not a complete list of exclusions. The policy is an analysis convention: calendar rules can be incomplete historically, and neither calendar is a certified history of VIX publication dates.
 
 ## Reproduction and evidence
 
