@@ -1,6 +1,6 @@
 # VIX forecasting baseline — ESE 538
 
-Compare persistence, recursive ridge, and direct ridge at 5- and 20-trading-session horizons. Train on 1990–2015; select penalties and evaluate on 2016–2020. The 2021–2025 test period remains reserved; exclude 2026. 
+Compare persistence, recursive ridge, and direct ridge at 5-, 10-, and 20-trading-session horizons. Train on 1990–2015; select penalties and evaluate on 2016–2020. The 2021–2025 test period remains reserved; exclude 2026.
 
 ## Setup
 
@@ -28,6 +28,7 @@ Run in order:
 .venv/bin/python scripts/check_evaluation.py
 .venv/bin/python scripts/train_ridge.py
 .venv/bin/python scripts/plot_validation_errors.py
+.venv/bin/python scripts/bootstrap_validation.py
 .venv/bin/python -m unittest discover -s scripts -p 'test_*.py' -v
 ```
 
@@ -36,5 +37,6 @@ Run in order:
 - `reports/data_audit/`: report, quality issues, and calendar comparisons.
 - `reports/evaluation_design/`: timing example, label maturity, and eligible/excluded origins.
 - `reports/ridge_validation/`: MAE report, candidate scores, predictions, plot, recursive trace, and fitted parameters/version metadata.
+- `reports/validation_uncertainty/`: paired bootstrap intervals and block-length sensitivity.
 
-Scripts regenerate reports and evidence; saved `verification.txt` files document prior test runs and are not automatically refreshed by these commands. Calendar exclusions are documented working assumptions. Validation scores informed penalty selection; they are not final-test estimates. `archive/` preserves earlier feasibility work and is unnecessary for reproduction.
+Scripts regenerate reports and evidence; saved `verification.txt` files document prior test runs and are not automatically refreshed by these commands. Calendar exclusions follow the documented chosen policy. Validation scores informed penalty selection; they are not final-test estimates. `archive/` preserves earlier feasibility work and is unnecessary for reproduction.
