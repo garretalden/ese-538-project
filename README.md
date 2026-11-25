@@ -38,5 +38,6 @@ Run in order:
 - `reports/evaluation_design/`: timing example, label maturity, and eligible/excluded origins.
 - `reports/ridge_validation/`: MAE report, candidate scores, predictions, plot, recursive trace, and fitted parameters/version metadata.
 - `reports/validation_uncertainty/`: paired bootstrap intervals and block-length sensitivity.
+- `reports/frozen_design.md`: settings frozen before final test scoring, including changes since the early draft.
 
 Scripts regenerate reports and evidence; saved `verification.txt` files document prior test runs and are not automatically refreshed by these commands. Calendar exclusions follow the documented chosen policy. Validation scores informed penalty selection; they are not final-test estimates. `archive/` preserves earlier feasibility work and is unnecessary for reproduction.

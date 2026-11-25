@@ -1,0 +1,10 @@
+rule,horizon,alpha,validation_mae,difference_from_primary
+per_horizon (primary),5,0.0,2.3499652984623074,0.0
+per_horizon (primary),10,0.0,3.0775079260853992,0.0
+per_horizon (primary),20,1.0,4.0392466050286595,0.0
+mean_5_20 (early-draft rule),5,0.0,2.3499652984623074,0.0
+mean_5_20 (early-draft rule),10,0.0,3.0775079260853992,0.0
+mean_5_20 (early-draft rule),20,0.0,4.039267920140019,2.131511135949893e-05
+mean_5_10_20 (reviewer suggestion),5,0.0,2.3499652984623074,0.0
+mean_5_10_20 (reviewer suggestion),10,0.0,3.0775079260853992,0.0
+mean_5_10_20 (reviewer suggestion),20,0.0,4.039267920140019,2.131511135949893e-05
