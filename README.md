@@ -1,6 +1,6 @@
-# VIX forecasting baseline — ESE 538
+# VIX forecasting — ESE 538
 
-Compare persistence, recursive ridge, and direct ridge at 5-, 10-, and 20-trading-session horizons. Train on 1990–2015; select penalties and evaluate on 2016–2020. The 2021–2025 test period remains reserved; exclude 2026.
+Compare persistence, recursive ridge, and direct ridge at 5-, 10-, and 20-trading-session horizons. Train on 1990–2015, select penalties on 2016–2020, and use 2021–2025 for the final test. Exclude 2026.
 
 ## Setup
 
@@ -32,6 +32,22 @@ Run in order:
 .venv/bin/python -m unittest discover -s scripts -p 'test_*.py' -v
 ```
 
+Run the held-out comparison as a separate step with the frozen source and saved evaluation and validation records:
+
+```sh
+.venv/bin/python scripts/score_final_test.py
+```
+
+The script checks the source checksum, calendar version, frozen penalties, and held-out dates. It refits the models and their scalers using labels through December 31, 2020, then scores each test origin with the fixed fits.
+
+Audit the saved test outputs after scoring:
+
+```sh
+.venv/bin/python scripts/audit_final_test.py
+```
+
+The audit independently rebuilds the mature refit samples, recomputes the scalers and ridge coefficients, and replays every exported prediction from its saved parameters and origin closes. It checks the exact target date for each horizon and requires targets to fall within 2021–2025.
+
 ## Outputs and interpretation
 
 - `reports/data_audit/`: report, quality issues, and calendar comparisons.
@@ -39,5 +55,6 @@ Run in order:
 - `reports/ridge_validation/`: MAE report, candidate scores, predictions, plot, recursive trace, and fitted parameters/version metadata.
 - `reports/validation_uncertainty/`: paired bootstrap intervals and block-length sensitivity.
 - `reports/frozen_design.md`: settings frozen before final test scoring, including changes since the early draft.
+- `reports/final_test/`: dated predictions, pooled test MAE in VIX points, and refit parameters and provenance.
 
 Scripts regenerate reports and evidence; saved `verification.txt` files document prior test runs and are not automatically refreshed by these commands. Calendar exclusions follow the documented chosen policy. Validation scores informed penalty selection; they are not final-test estimates. `archive/` preserves earlier feasibility work and is unnecessary for reproduction.
