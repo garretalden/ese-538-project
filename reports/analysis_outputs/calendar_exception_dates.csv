@@ -1,0 +1,37 @@
+date,event,observed,cboe_session,nyse_session,closure_name,treatment
+1991-03-01,missing agreed session,False,True,True,,Exclude windows containing the missing session
+1997-01-31,missing agreed session,False,True,True,,Exclude windows containing the missing session
+1997-11-26,missing agreed session,False,True,True,,Exclude windows containing the missing session
+1999-12-31,missing agreed session,False,True,True,,Exclude windows containing the missing session
+2001-09-11,disputed session,False,True,False,,Exclude windows containing the disputed session
+2001-09-12,disputed session,False,True,False,,Exclude windows containing the disputed session
+2001-09-13,disputed session,False,True,False,,Exclude windows containing the disputed session
+2001-09-14,disputed session,False,True,False,,Exclude windows containing the disputed session
+2004-06-11,row on joint closure,True,False,False,other calendar closure,Drop row and omit date from session counts
+2022-05-30,row on joint closure,True,False,False,Memorial Day,Drop row and omit date from session counts
+2022-06-20,row on joint closure,True,False,False,Juneteenth,Drop row and omit date from session counts
+2022-07-04,row on joint closure,True,False,False,July 4th,Drop row and omit date from session counts
+2022-09-05,row on joint closure,True,False,False,Labor Day,Drop row and omit date from session counts
+2022-11-24,row on joint closure,True,False,False,Thanksgiving Day,Drop row and omit date from session counts
+2023-01-16,row on joint closure,True,False,False,Dr. Martin Luther King Jr. Day,Drop row and omit date from session counts
+2023-02-20,row on joint closure,True,False,False,Washington's Birthday,Drop row and omit date from session counts
+2023-05-29,row on joint closure,True,False,False,Memorial Day,Drop row and omit date from session counts
+2023-06-19,row on joint closure,True,False,False,Juneteenth,Drop row and omit date from session counts
+2023-07-04,row on joint closure,True,False,False,July 4th,Drop row and omit date from session counts
+2023-09-04,row on joint closure,True,False,False,Labor Day,Drop row and omit date from session counts
+2023-11-23,row on joint closure,True,False,False,Thanksgiving Day,Drop row and omit date from session counts
+2024-01-15,row on joint closure,True,False,False,Dr. Martin Luther King Jr. Day,Drop row and omit date from session counts
+2024-02-19,row on joint closure,True,False,False,Washington's Birthday,Drop row and omit date from session counts
+2024-05-27,row on joint closure,True,False,False,Memorial Day,Drop row and omit date from session counts
+2024-06-19,row on joint closure,True,False,False,Juneteenth,Drop row and omit date from session counts
+2024-07-04,row on joint closure,True,False,False,July 4th,Drop row and omit date from session counts
+2024-09-02,row on joint closure,True,False,False,Labor Day,Drop row and omit date from session counts
+2024-11-28,row on joint closure,True,False,False,Thanksgiving Day,Drop row and omit date from session counts
+2025-01-09,row on joint closure,True,False,False,National day of mourning for Jimmy Carter,Drop row and omit date from session counts
+2025-01-20,row on joint closure,True,False,False,Dr. Martin Luther King Jr. Day,Drop row and omit date from session counts
+2025-02-17,row on joint closure,True,False,False,Washington's Birthday,Drop row and omit date from session counts
+2025-05-26,row on joint closure,True,False,False,Memorial Day,Drop row and omit date from session counts
+2025-06-19,row on joint closure,True,False,False,Juneteenth,Drop row and omit date from session counts
+2025-07-04,row on joint closure,True,False,False,July 4th,Drop row and omit date from session counts
+2025-09-01,row on joint closure,True,False,False,Labor Day,Drop row and omit date from session counts
+2025-11-27,row on joint closure,True,False,False,Thanksgiving Day,Drop row and omit date from session counts

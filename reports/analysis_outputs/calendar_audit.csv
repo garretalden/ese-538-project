@@ -1,0 +1,20 @@
+period,origin_year,year_role,missing_agreed_sessions,disputed_sessions,rows_on_joint_closures,candidate_origins,excluded_missing_or_disputed_windows,excluded_20_session_target_past_end,eligible_common_origins
+training,1991,calendar exception year,1,0,0,,,,
+training,1997,calendar exception year,2,0,0,,,,
+training,1999,calendar exception year,1,0,0,,,,
+training,2001,calendar exception year,0,4,0,,,,
+training,2004,calendar exception year,0,0,1,,,,
+validation,2015,boundary origin only,0,0,0,1,0,0,1
+validation,2016,full calendar year,0,0,0,252,0,0,252
+validation,2017,full calendar year,0,0,0,251,0,0,251
+validation,2018,full calendar year,0,0,0,251,0,0,251
+validation,2019,full calendar year,0,0,0,252,0,0,252
+validation,2020,full calendar year,0,0,0,253,0,20,233
+validation,Total,evaluation period total,0,0,0,1260,0,20,1240
+test,2020,boundary origin only,0,0,0,1,0,0,1
+test,2021,full calendar year,0,0,0,252,0,0,252
+test,2022,full calendar year,0,0,5,251,0,0,251
+test,2023,full calendar year,0,0,7,250,0,0,250
+test,2024,full calendar year,0,0,7,252,0,0,252
+test,2025,full calendar year,0,0,8,250,0,20,230
+test,Total,evaluation period total,0,0,27,1256,0,20,1236
