@@ -48,6 +48,12 @@ Audit the saved test outputs after scoring:
 
 The audit independently rebuilds the mature refit samples, recomputes the scalers and ridge coefficients, and replays every exported prediction from its saved parameters and origin closes. It checks the exact target date for each horizon and requires targets to fall within 2021–2025.
 
+Bootstrap the saved test forecasts at block lengths 20, 40, and 60:
+
+```sh
+.venv/bin/python scripts/bootstrap_validation.py --final-test
+```
+
 ## Outputs and interpretation
 
 - `reports/data_audit/`: report, quality issues, and calendar comparisons.
@@ -56,5 +62,6 @@ The audit independently rebuilds the mature refit samples, recomputes the scaler
 - `reports/validation_uncertainty/`: paired bootstrap intervals and block-length sensitivity.
 - `reports/frozen_design.md`: settings frozen before final test scoring, including changes since the early draft.
 - `reports/final_test/`: dated predictions, pooled test MAE in VIX points, and refit parameters and provenance.
+- `reports/test_uncertainty/`: pooled paired test intervals and block-length sensitivity.
 
 Scripts regenerate reports and evidence; saved `verification.txt` files document prior test runs and are not automatically refreshed by these commands. Calendar exclusions follow the documented chosen policy. Validation scores informed penalty selection; they are not final-test estimates. `archive/` preserves earlier feasibility work and is unnecessary for reproduction.

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Paired moving-block uncertainty for saved validation forecasts."""
+"""Paired moving-block uncertainty for saved validation or final-test forecasts."""
+import argparse
 import csv
 import hashlib
 import json
@@ -89,11 +90,21 @@ def bootstrap(errors, starts, length, replicates, rng):
 
 
 def main():
-    paths = [INPUT / name for name in ('predictions.csv', 'metrics.csv', 'run.json')]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--final-test', action='store_true', help='Use the saved final-test forecasts')
+    final_test = parser.parse_args().final_test
+    input_dir = ROOT / 'reports/final_test' if final_test else INPUT
+    output_dir = ROOT / 'reports/test_uncertainty' if final_test else OUTPUT
+    paths = [input_dir / name for name in ('predictions.csv', 'metrics.csv', 'run.json')]
     metadata = json.loads(paths[2].read_text())
     calendar_version = version('pandas_market_calendars')
     if metadata['versions']['pandas_market_calendars'] != calendar_version:
-        raise ValueError('Calendar package version differs from saved validation run')
+        raise ValueError('Calendar package version differs from the saved scoring run')
+    if metadata['final_test_evaluated'] is not final_test:
+        raise ValueError('Saved scoring run does not match the requested evaluation period')
+    input_hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+    if final_test and any(input_hashes[p.name] != metadata['output_sha256'][p.name] for p in paths[:2]):
+        raise ValueError('Saved test predictions or metrics differ from the scoring run metadata')
     origins, keys, errors = prepare(read_csv(paths[0]), read_csv(paths[1]))
     schedules = [mcal.get_calendar(name).schedule(start_date=origins[0], end_date=origins[-1])
                  for name in ('CBOE_Index_Options', 'NYSE')]
@@ -116,27 +127,36 @@ def main():
                 results.append({'block_length': length, 'horizon': h, 'strategy': a, 'minus': b,
                                 'estimate': estimate, 'lower_95': interval[0], 'upper_95': interval[1],
                                 'status': 'unavailable' if draws is None else 'ok'})
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    with (OUTPUT / 'intervals.csv').open('w', newline='') as stream:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    with (output_dir / 'intervals.csv').open('w', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=list(results[0]))
         writer.writeheader()
         writer.writerows(results)
     record = {'seed': SEED, 'replicates': REPLICATES, 'block_lengths': LENGTHS, 'block_counts': counts,
               'origins': len(origins), 'first_origin': origins[0], 'last_origin': origins[-1],
               'calendar_version': calendar_version, 'numpy_version': version('numpy'),
-              'input_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
-              'final_test_evaluated': False}
-    (OUTPUT / 'run.json').write_text(json.dumps(record, indent=2) + '\n')
-    lines = ['# Validation uncertainty', '',
-             'Paired moving-block bootstrap of saved, validation-selected forecasts; 2,000 replicates, seed 538. Blocks are sampled within consecutive eligible union-calendar sessions and never cross excluded gaps. The same sampled origins are used for every method and horizon. Intervals are 95% percentile intervals in VIX points.', '',
-             'Differences are first strategy minus second, so negative values favor the first strategy. These intervals condition on the selected models and do not account for model selection; they are not independent final-test evidence.', '',
+              'input_sha256': input_hashes, 'final_test_evaluated': final_test}
+    (output_dir / 'run.json').write_text(json.dumps(record, indent=2) + '\n')
+    title = 'Final-test uncertainty' if final_test else 'Validation uncertainty'
+    forecasts = 'held-out 2021–2025' if final_test else 'validation-selected'
+    interpretation = (
+        'These intervals condition on the frozen fitted models. An interval spanning zero leaves the direction of the MAE difference uncertain.'
+        if final_test else
+        'These intervals condition on the selected models and do not account for model selection; they are not independent final-test evidence.'
+    )
+    lines = [f'# {title}', '',
+             f'Paired moving-block bootstrap of saved {forecasts} forecasts; 2,000 replicates, seed 538. Blocks are sampled within consecutive eligible union-calendar sessions and never cross excluded gaps. The same sampled origins are used for every method and horizon. Intervals are 95% percentile intervals in VIX points.', '',
+             f'Differences are first strategy minus second, so negative values favor the first strategy. {interpretation}', '',
              '| Block | Horizon | Estimate | MAE or difference | 95% interval |', '| ---: | ---: | --- | ---: | ---: |']
     for row in results:
         label = row['strategy'] + (f" minus {row['minus']}" if row['minus'] else ' MAE')
         interval = 'unavailable' if row['status'] != 'ok' else f"[{row['lower_95']:.6f}, {row['upper_95']:.6f}]"
         lines.append(f"| {row['block_length']} | {row['horizon']} | {label} | {row['estimate']:.6f} | {interval} |")
-    lines += ['', 'Run `.venv/bin/python scripts/bootstrap_validation.py` from the project root. See `intervals.csv` and `run.json` for full precision and provenance.', '']
-    (OUTPUT / 'report.md').write_text('\n'.join(lines))
+    command = '.venv/bin/python scripts/bootstrap_validation.py'
+    if final_test:
+        command += ' --final-test'
+    lines += ['', f'Run `{command}` from the project root. See `intervals.csv` and `run.json` for full precision and provenance.', '']
+    (output_dir / 'report.md').write_text('\n'.join(lines))
 
 
 if __name__ == '__main__':
