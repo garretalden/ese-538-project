@@ -52,7 +52,9 @@ The frozen scoring run, fitted parameters, and predictions are in [final_test/](
 
 ### Volatility regimes
 
-The pre-test plan specified a regime breakdown for validation and test. This breakdown remains pending. Label each origin **high** if its observed closing VIX is at least **24.562** and **normal** otherwise. The fixed cutoff is the 80th percentile of CLOSE, calculated by linear interpolation over the 6,550 training-period rows from 1990-01-02 through 2015-12-31. For each regime and horizon, the plan calls for origin counts, MAE, pairwise MAE differences, and mean signed error (prediction − actual), all error measures in VIX points. Use point estimates because high-volatility origins cluster in a few episodes.
+Before test scoring, the plan specified a regime breakdown for validation and test. An origin is **high** if its observed closing VIX is at least **24.562** and **normal** otherwise. The fixed cutoff is the 80th percentile of CLOSE, calculated by linear interpolation over the 6,550 training-period rows from 1990-01-02 through 2015-12-31. For each regime and horizon, the plan specified origin counts, MAE, pairwise MAE differences, and mean signed error (prediction − actual), with all errors measured in VIX points. The plan called for point estimates because high-volatility origins cluster in a few episodes.
+
+The [regime breakdown](analysis_outputs/volatility_regimes.csv) was completed after inspection of the pooled test results and is exploratory. It applies the prespecified cutoff and metrics to the saved forecasts. Validation has 1,046 normal and 194 high origins. Test has 1,042 normal and 194 high origins, of which 137 high origins occurred in 2022.
 
 ### More detail on yearly results
 

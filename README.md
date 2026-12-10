@@ -54,6 +54,14 @@ Bootstrap the saved test forecasts at block lengths 20, 40, and 60:
 .venv/bin/python scripts/bootstrap_validation.py --final-test
 ```
 
+Summarize validation and test errors by the observed VIX close at the forecast origin:
+
+```sh
+.venv/bin/python scripts/summarize_volatility_regimes.py
+```
+
+The script writes `reports/analysis_outputs/volatility_regimes.csv` from the saved forecasts and the checksum-matched Cboe snapshot. It verifies the frozen training cutoff and reconciles the subgroup MAEs with the pooled results.
+
 ## Outputs and interpretation
 
 - `reports/data_audit/`: report, quality issues, and calendar comparisons.
