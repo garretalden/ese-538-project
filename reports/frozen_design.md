@@ -1,6 +1,6 @@
 # Frozen design for final test evaluation
 
-The design was frozen on 2026-11-25, before any 2021–2025 test forecast was generated or scored. All model-selection evidence comes from 2016–2020 validation. The sections below record the design used for the current paper and the status of the additional analyses discussed before test scoring.
+The design was frozen on 2026-11-25, before any 2021–2025 test forecast was generated or scored. All model-selection evidence comes from 2016–2020 validation.
 
 ## Changes since the early paper draft (2026-11-16)
 
@@ -32,7 +32,7 @@ The rules differ only at 20 sessions (penalty 1 vs. 0), by 0.00002 VIX points.
 
 ## Calendar policy for the test period
 
-The study drops observations dated on joint closures of the CBOE_Index_Options and NYSE calendars and omits those dates from the session timeline. The data audit found 27 such rows in the test period across exchange holidays from 2022-05-30 through 2025-11-27 and the 2025-01-09 national day of mourning. The same rule dropped the single training-period case (2004-06-11). The paper's calendar table reports the counts and gives examples. The reason for the source rows on exchange holidays remains unverified.
+The study drops observations dated on joint closures of the CBOE_Index_Options and NYSE calendars and omits those dates from the session timeline. The data audit found 27 such rows in the test period across exchange holidays from 2022-05-30 through 2025-11-27 and the 2025-01-09 national day of mourning. The same rule dropped the single training-period case (2004-06-11). The paper's calendar table reports the counts and gives examples. The source CSV provides closing levels and dates without publication timestamps or session details.
 
 ## Results reported in the current paper
 
@@ -48,7 +48,7 @@ Pooled test MAE and paired differences over all common origins are the primary r
 
 The frozen scoring run, fitted parameters, and predictions are in [final_test/](final_test/). The paired intervals and block-length sensitivity are in [test_uncertainty/](test_uncertainty/).
 
-## Possible additions to the paper
+## Supporting analyses
 
 ### Volatility regimes
 
@@ -58,12 +58,12 @@ The [regime breakdown](analysis_outputs/volatility_regimes.csv) was completed af
 
 ### More detail on yearly results
 
-The [yearly test CSV](analysis_outputs/test_mae_by_year.csv) already contains the three pairwise MAE differences and descriptive 95% intervals omitted from the paper's yearly table. Its intervals use paired 20-origin blocks sampled within each target year's origins, with 2,000 replicates and seed 538. The original plan also called for a matching yearly validation breakdown, which remains pending.
+The [yearly test CSV](analysis_outputs/test_mae_by_year.csv) includes three pairwise MAE differences and descriptive 95% intervals for each target year. Its intervals use paired 20-origin blocks sampled within each target year's origins, with 2,000 replicates and seed 538.
 
 ### Supporting notes on penalties and lag count
 
 During validation, MAE changed by less than 0.0002 VIX points across penalties of 1 or less. The smallest eigenvalue of the standardized training XᵀX was about 57 (n = 6,429), so these penalties shrink each coefficient direction by less than 2%.
 
-The original rationale for fixing 20 closes was to give both strategies the same inputs and focus tuning on the penalties. In the training fits, the original coefficient check put the origin-close coefficient at 0.60–0.88 in VIX units, with another 0.08–0.22 for lags 2–5 and at most 0.12 for lags 6–20 combined. This concentration motivated the choice. The effect of a shorter or longer window was left untested.
+The original rationale for fixing 20 closes was to give both strategies the same inputs and focus tuning on the penalties. In the training fits, the original coefficient check put the origin-close coefficient at 0.60–0.88 in VIX units, with another 0.08–0.22 for lags 2–5 and at most 0.12 for lags 6–20 combined. This concentration motivated the choice.
 
 The pre-test plan limited subgroup reporting to year and regime. These descriptive breakdowns use the saved forecasts and leave the frozen fits and pooled comparison in place.

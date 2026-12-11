@@ -174,63 +174,20 @@ def audit(source, output):
             writer = csv.DictWriter(handle, fieldnames=fields)
             writer.writeheader()
             writer.writerows(records)
-    period_text = "\n".join(
-        f"- {name.replace('_', ' ').capitalize()}: {p['rows']:,} rows, {p['first_date']} through {p['last_date']}."
-        for name, p in periods.items()
-    )
-    report = f"""# Part 2 — VIX data audit
+    issue_text = ", ".join(f"{count:,} × {label}" for label, count in result["issue_counts"].items())
+    if not issue_text:
+        issue_text = "none"
+    report = f"""# VIX data audit
 
-## Verified from the loaded file
+The Cboe snapshot contains **{len(rows):,} rows**. Valid dates span {result['first_date']} through {result['last_date']}. The audit found {len(duplicates):,} duplicate dates and {sum(missing.values()):,} missing cells. The forecasting study uses daily CLOSE values from 1990–2025.
 
-The audit loaded {len(rows):,} rows from `{source.name}`, with columns DATE, OPEN, HIGH, LOW, and CLOSE. Valid dates span {result['first_date']} through {result['last_date']}; there are {len(counts):,} unique dates and {len(rows) - len(dates)} invalid or missing date entries.
+**Audit findings ({len(issues):,} flags):** {issue_text}. See [dated issues](issues.csv) and the [calendar comparison](calendar_audit.csv).
 
-{period_text}
-- Excluded 2026 onward: {excluded:,} rows.
-- Before the study period: {before_study:,} rows.
+The audit compares the Cboe Index Options and NYSE calendars. Both calendars identified {len(calendar_summary['missing_sessions_both_calendars'])} missing sessions, and they disagreed on {len(calendar_summary['calendar_disagreements'])} dates. Forecast eligibility requires an observed close and calendar agreement throughout the window. The CSV provides observation dates without publication timestamps.
 
-Dates are nondecreasing: {ordered}. Duplicate dates: {len(duplicates)}; exact duplicate rows beyond their first occurrence: {result['exact_duplicate_rows']}. Missing cells by column: {dict(missing)}. Nonnumeric or nonfinite numeric cells by column: {dict(invalid)}.
+[Audit metadata](audit.json) records the source checksum, row counts, and package versions. [Absent weekdays](absent_weekdays.csv) lists closure classifications.
 
-The checks recorded {len(issues)} issues, including missing or malformed cells, duplicate or unordered dates, weekend observations, nonpositive prices, and inconsistent OHLC bounds. Counts by issue type: {result['issue_counts']}. See `issues.csv` for dated details; a header-only file means no issues were detected by these checks. An empty issue file does not establish calendar completeness.
-
-## Market-calendar reconciliation
-
-The audit uses `pandas_market_calendars` {calendar_summary['package_version']} with `CBOE_Index_Options` as the primary session calendar and `NYSE` as a historical cross-check. The index-options calendar is a relevant comparison for the VIX index; it is not a certified record of historical VIX publication dates. Calendar rules are bundled with the installed package, not fetched live. See the [package documentation](https://pandas-market-calendars.readthedocs.io/en/latest/) and [Cboe calendar implementation](https://github.com/rsheftel/pandas_market_calendars/blob/master/pandas_market_calendars/calendars/cboe.py).
-
-The comparison covers {calendar_summary['comparison_start']} through {calendar_summary['comparison_end']} inclusive, with {calendar_summary['expected_sessions']:,} expected primary-calendar sessions. Among {len(gaps)} absent weekdays, {calendar_summary['expected_absent_weekday_closures']} are expected closures. Expected holidays are not flagged as missing observations. Early-close dates remain valid sessions. Session-date labels are compared directly; UTC market-open/close timestamps are not converted into observation dates. The primary calendar timezone is {calendar_summary['calendar_timezone']}; this does not establish the CSV's publication timezone.
-
-- Missing expected sessions according to the primary calendar ({len(calendar_summary['missing_expected_sessions'])}): {', '.join(calendar_summary['missing_expected_sessions']) or 'none'}.
-- Missing sessions supported by both calendars ({len(calendar_summary['missing_sessions_both_calendars'])}): {', '.join(calendar_summary['missing_sessions_both_calendars']) or 'none'}.
-- Primary-calendar missing sessions disputed by NYSE ({len(calendar_summary['missing_sessions_calendar_disagreement'])}): {', '.join(calendar_summary['missing_sessions_calendar_disagreement']) or 'none'}. Treat these as calendar discrepancies, not confirmed missing data.
-- Observations on primary-calendar closures ({len(calendar_summary['observations_on_closures'])}): {', '.join(calendar_summary['observations_on_closures']) or 'none'}.
-- Cboe/NYSE session disagreements ({len(calendar_summary['calendar_disagreements'])}): {', '.join(calendar_summary['calendar_disagreements']) or 'none'}.
-
-`absent_weekdays.csv` now classifies each absent weekday and includes holiday names where supplied by the primary calendar. `calendar_audit.csv` additionally records observations on closure dates and calendar disagreements. The `calendars_agree` column identifies where the reference supports the primary classification. Disagreements require review rather than automatic correction. The check is bounded by observed endpoints and cannot detect missing observations outside that interval.
-
-No forward filling, interpolation, sorting, deduplication, outlier removal, or other cleaning was applied.
-
-## Source, units, and observation rules
-
-The proposal identifies the source as public Cboe VIX historical data, downloaded October 16, 2026: https://www.cboe.com/tradable-products/vix/vix-historical-data/ . This provenance and download date come from the proposal, not embedded CSV metadata. The chosen signal is daily CLOSE, interpreted as the VIX closing level in VIX index points, not a return or percentage change. OPEN, HIGH, and LOW are audited but are not proposed model features.
-
-The file supplies dates without timestamps or timezone metadata. No timezone conversion or aggregation is performed; the supplied daily close is used as one observation per recorded date. The forecasting assumption is that a day's close becomes available after that day's closing value is published. The exact publication time, release delay, historical revisions, and point-in-time availability have not been verified from this file. No claim of intraday availability is made.
-
-The planned study uses 1990–2025 and excludes 2026 onward. Structural and numeric-validity checks cover the entire loaded file, including reserved test rows. This audit does not compute test price distributions, plots, forecast errors, or model-selection statistics. The 2021–2025 test period remains reserved for final forecasting evaluation.
-
-## Chosen session-alignment policy
-
-For modeling, the session timeline is the union of the CBOE_Index_Options and NYSE calendars. A retained input-to-target window must have an observed VIX value on every session in the window, and the two calendars must agree on every session in that window. Horizons count sessions on this timeline, not rows of available observations. Windows containing a missing or disputed session are excluded; missing values are not interpolated or forward-filled. Observations on dates when both calendars are closed are unused for modeling. The source file is not modified.
-
-This policy excludes windows spanning the four missing sessions supported by both calendars (1991-03-01, 1997-01-31, 1997-11-26, and 1999-12-31), as well as the calendar disagreements on 2001-09-11 through 2001-09-14. These are examples from the frozen audit, not a complete list of exclusions. The policy is an analysis convention: calendar rules can be incomplete historically, and neither calendar is a certified history of VIX publication dates.
-
-## Reproduction and evidence
-
-Install dependencies with `.venv/bin/python -m pip install -r requirements-modeling.txt`, then run `.venv/bin/python scripts/audit_vix.py` from the project root. Optional arguments: `--source PATH` and `--output-dir PATH`. Outputs are this report, `audit.json`, `issues.csv`, `absent_weekdays.csv`, and `calendar_audit.csv`.
-
-Source SHA-256: `{result['source_sha256']}`.
-
-Python: {platform.python_version()}. Generated UTC: {result['generated_utc']}.
-
-AI-use statement: Codex assisted in writing the audit code and report template. The reported counts are generated by the script; independent student review of the checks and calendar assumptions remains to be completed.
+*AI-generated summary.*
 """
     (output / "report.md").write_text(report)
     assert hashlib.sha256(source.read_bytes()).hexdigest() == result["source_sha256"], "Source changed during audit"

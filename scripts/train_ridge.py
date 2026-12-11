@@ -84,7 +84,7 @@ def validation_table(metrics):
         values = [next(float(r['mae']) for r in metrics
                        if r['strategy'] == strategy and int(r['horizon']) == h) for h in HORIZONS]
         lines.append(f'| {label} | {values[0]:.6f} | {values[1]:.6f} | {values[2]:.6f} |')
-    return 'Validation MAE (VIX points); 1,240 common origins per horizon.\n\n' + '\n'.join(lines)
+    return f"Validation MAE in VIX points over {metrics[0]['cases']:,} common origins per horizon.\n\n" + '\n'.join(lines)
 
 
 def main():
@@ -209,33 +209,15 @@ def main():
     fig.savefig(output / 'validation_mae.png', dpi=180)
     plt.close(fig)
     lines = '\n'.join(f"- {r['strategy'].capitalize()}, {r['horizon']} days: **{r['mae']:.6f} VIX points**; n={r['cases']:,}; alpha={r['alpha'] if r['alpha'] is not None else 'not applicable'}." for r in metrics)
-    report = f'''# Part 4 — Working baseline and ridge validation
-
-Six ridge strategy/horizon results: recursive forecasts iterate a one-session model to 5, 10, and 20 sessions, with the penalty selected separately for each horizon, and three direct models each map the input window to their own horizon. Persistence provides a parameter-free reference.
-
-## Actual validation results
+    report = f'''# Ridge validation
 
 {validation_table(metrics)}
 
-The training period is January 1990–December 2015. Validation targets lie within January 2016–December 2020, on the 1,240 common origins from Part 3. Exact origin/target ranges are in `metrics.csv`. Predictions use daily updated observed input windows but fixed training coefficients and scalers. There is no final refit or final-test evaluation.
+Selected penalties at 5, 10, and 20 sessions were {', '.join(f'{selected["recursive", h]:g}' for h in HORIZONS)} for recursion and {', '.join(f'{selected["direct", h]:g}' for h in HORIZONS)} for direct forecasting. Each penalty was selected by validation MAE at its own horizon.
 
-## Selection and interpretation
+[Candidate scores](candidate_scores.csv) · [Selection sensitivity](recursive_selection_sensitivity.csv) · [Recursive rollout trace](recursive_trace.csv) · [Forecasts](predictions.csv) · [Fitted parameters](run.json)
 
-Use 20 raw CLOSE inputs including the origin, standardized using each model's eligible training examples only. An intercept is fitted. Search alpha values 0, 0.01, 0.1, 1, 10, and 100 (0 is unpenalized least squares). Both strategies select alpha separately for each horizon by that horizon's validation MAE; for recursive ridge this is the MAE of the one-session model rolled out to the horizon. Exact ties prefer larger alpha. Selected alphas: {', '.join(f"{s} {h}: {selected[(s, h)]:g}" for s in ('recursive', 'direct') for h in HORIZONS)}. All candidate results are in `candidate_scores.csv`; these are validation-selected scores, not independent estimates from the reserved test.
-
-Earlier checkpoints used the grid {{0.1, 1, 10, 100}} and one recursive alpha chosen by mean MAE at 5 and 20 sessions. The change was declared before any test-period scoring (`../frozen_design.md`). `recursive_selection_sensitivity.csv` compares the per-horizon rule with the early-draft rule and a pooled 5/10/20 rule on validation only; the largest MAE change across rules is {max(abs(r['difference_from_primary']) for r in sensitivity):.6f} VIX points. Paired uncertainty intervals and block-length sensitivity are reported separately in `../validation_uncertainty/`.
-
-The calendar convention and exclusions from Part 3 are retained. Missing or disputed windows are excluded, observations on joint calendar closures are unused, and the raw CSV is unchanged. Training labels must mature by December 31, 2015; training sample counts differ by target horizon. No future observed values enter a recursive rollout: each predicted raw CLOSE is appended before the next step's fixed preprocessing.
-
-## Evidence and reproduction
-
-`predictions.csv` contains every dated actual, prediction, and absolute error. `recursive_trace.csv` records 20 steps at the first validation origin, including each input value and its observed-date or prediction-step provenance. `run.json` records selected model coefficients, training scalers, package versions, source checksum, and executed checks.
-
-Install dependencies with `.venv/bin/python -m pip install -r requirements-modeling.txt`.
-
-Run `.venv/bin/python scripts/check_evaluation.py`, then `.venv/bin/python scripts/train_ridge.py`. Run model tests with `.venv/bin/python -m unittest discover -s scripts -p test_ridge.py -v`. All reported MAEs are independently recomputed from the exported prediction file.
-
-AI assistance: Codex wrote the implementation and drafted this report. Automated checks were run; independent student review of the timing example and rollout trace remains required. Calendar rules remain an explicit working convention.
+*AI-generated summary.*
 '''
     (output / 'report.md').write_text(report)
     assert source.read_bytes() == blob

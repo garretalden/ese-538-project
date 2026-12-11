@@ -137,25 +137,39 @@ def main():
               'calendar_version': calendar_version, 'numpy_version': version('numpy'),
               'input_sha256': input_hashes, 'final_test_evaluated': final_test}
     (output_dir / 'run.json').write_text(json.dumps(record, indent=2) + '\n')
-    title = 'Final-test uncertainty' if final_test else 'Validation uncertainty'
-    forecasts = 'held-out 2021–2025' if final_test else 'validation-selected'
-    interpretation = (
-        'These intervals condition on the frozen fitted models. An interval spanning zero leaves the direction of the MAE difference uncertain.'
-        if final_test else
-        'These intervals condition on the selected models and do not account for model selection; they are not independent final-test evidence.'
-    )
-    lines = [f'# {title}', '',
-             f'Paired moving-block bootstrap of saved {forecasts} forecasts; 2,000 replicates, seed 538. Blocks are sampled within consecutive eligible union-calendar sessions and never cross excluded gaps. The same sampled origins are used for every method and horizon. Intervals are 95% percentile intervals in VIX points.', '',
-             f'Differences are first strategy minus second, so negative values favor the first strategy. {interpretation}', '',
-             '| Block | Horizon | Estimate | MAE or difference | 95% interval |', '| ---: | ---: | --- | ---: | ---: |']
-    for row in results:
-        label = row['strategy'] + (f" minus {row['minus']}" if row['minus'] else ' MAE')
-        interval = 'unavailable' if row['status'] != 'ok' else f"[{row['lower_95']:.6f}, {row['upper_95']:.6f}]"
-        lines.append(f"| {row['block_length']} | {row['horizon']} | {label} | {row['estimate']:.6f} | {interval} |")
-    command = '.venv/bin/python scripts/bootstrap_validation.py'
-    if final_test:
-        command += ' --final-test'
-    lines += ['', f'Run `{command}` from the project root. See `intervals.csv` and `run.json` for full precision and provenance.', '']
+    if not final_test:
+        return
+
+    differences = [row for row in results if row['minus']]
+    lines = [
+        '# Final-test uncertainty',
+        '',
+        f'Paired moving-block bootstrap over {len(origins):,} held-out origins '
+        f'with {REPLICATES:,} replicates and seed {SEED}. The table shows 95% percentile '
+        f'intervals using {LENGTHS[0]}-origin blocks, conditional on the fitted models. '
+        'Differences are in VIX points, with negative values favoring the first method.',
+        '',
+        '| Horizon | Comparison | MAE difference | 95% interval |',
+        '| ---: | --- | ---: | --- |',
+    ]
+    for row in differences:
+        if row['block_length'] != LENGTHS[0]:
+            continue
+        label = f"{row['strategy'].capitalize()} minus {row['minus']}"
+        interval = 'Unavailable' if row['status'] != 'ok' else f"[{row['lower_95']:.3f}, {row['upper_95']:.3f}]"
+        lines.append(f"| {row['horizon']} | {label} | {row['estimate']:.3f} | {interval} |")
+
+    if all(row['status'] == 'ok' and
+           (row['upper_95'] < 0 if row['minus'] == 'persistence'
+            else row['lower_95'] <= 0 <= row['upper_95'])
+           for row in differences):
+        lines += [
+            '',
+            'At all three block lengths, both ridge methods had lower MAE than persistence '
+            'with intervals below zero. Every direct-minus-recursive interval included zero.',
+        ]
+    lines += ['', '[Full intervals for all block lengths](intervals.csv) · [Run metadata](run.json)',
+              '', '*AI-generated summary.*', '']
     (output_dir / 'report.md').write_text('\n'.join(lines))
 
 

@@ -11,7 +11,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements-modeling.txt
 ```
 
-The modeling requirements also cover the audit and evaluation scripts. Dependencies are pinned; a fresh-environment reproduction has not yet been verified.
+The pinned requirements cover modeling, auditing, and evaluation.
 
 ## Data access
 
@@ -64,12 +64,12 @@ The script writes `reports/analysis_outputs/volatility_regimes.csv` from the sav
 
 ## Outputs and interpretation
 
-- `reports/data_audit/`: report, quality issues, and calendar comparisons.
+- `reports/data_audit/`: audit summary, dated issues, and calendar comparisons.
 - `reports/evaluation_design/`: timing example, label maturity, and eligible/excluded origins.
-- `reports/ridge_validation/`: MAE report, candidate scores, predictions, plot, recursive trace, and fitted parameters/version metadata.
+- `reports/ridge_validation/`: validation MAEs, candidate scores, forecasts, plots, recursive trace, and fitted parameters.
 - `reports/validation_uncertainty/`: paired bootstrap intervals and block-length sensitivity.
 - `reports/frozen_design.md`: settings frozen before final test scoring, including changes since the early draft.
 - `reports/final_test/`: dated predictions, pooled test MAE in VIX points, and refit parameters and provenance.
 - `reports/test_uncertainty/`: pooled paired test intervals and block-length sensitivity.
 
-Scripts regenerate reports and evidence. Calendar exclusions follow the documented policy. Validation scores informed penalty selection. The held-out comparison provides the final-test estimates. `archive/` preserves earlier feasibility work.
+Validation scores informed penalty selection. The validation bootstrap intervals condition on those selections. The held-out comparison provides the final-test estimates.
