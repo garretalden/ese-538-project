@@ -122,7 +122,7 @@ The first validation forecast used closes from {sessions[i-19]} through {example
 
 The training fit used labels dated through 2015-12-31. The final refit used labels dated through 2020-12-31. [Label maturity](label_maturity.csv) records which labels were available at each cutoff.
 
-[Eligible origins](eligible_origins.csv) · [Excluded origins](excluded_origins.csv) · [Timing checks and sample counts](checks.json) · [Frozen design](../frozen_design.md)
+[Eligible origins](eligible_origins.csv) · [Excluded origins](excluded_origins.csv) · [Timing checks and sample counts](checks.json)
 
 *AI-generated summary.*
 '''

@@ -49,7 +49,7 @@ def audit_refit(models, close, sessions, available):
             alpha = 1.0 if (strategy, h) == ('recursive', 20) else 0.0
             x, y, first, last = samples[train_h]
             if (model['training_horizon'], model['target_horizon'], model['alpha']) != (train_h, h, alpha):
-                raise ValueError(f'{name}: settings differ from the frozen design')
+                raise ValueError(f'{name}: training horizon, target horizon, or penalty differs from the expected settings')
             if date.fromisoformat(model['last_training_target']) > CUTOFF:
                 raise ValueError(f'{name}: refit label after 2020')
             if (model['first_training_target'], model['last_training_target'], model['training_cases']) != (
@@ -119,7 +119,7 @@ def audit_saved_outputs(root=ROOT):
     if hashlib.sha256(source).hexdigest() != run['source_sha256'] or run['source_sha256'] != design['source_sha256']:
         raise ValueError('Source checksum differs from the saved run or design')
     if version('pandas_market_calendars') != design['calendar_version']:
-        raise ValueError('Market calendar version differs from the frozen design')
+        raise ValueError('Market calendar version differs from the saved evaluation metadata')
     if (run['refit_cutoff'], run['test_start'], run['test_end'], run['lag'], run['horizons'],
             run['final_test_evaluated']) != (
             CUTOFF.isoformat(), TEST_START.isoformat(), TEST_END.isoformat(), LAG, list(HORIZONS), True):
@@ -140,12 +140,12 @@ def audit_saved_outputs(root=ROOT):
     available = set(close)
     counts = audit_refit(run['models'], close, sessions, available)
     if {str(h): count for h, count in counts.items()} != design['fit_eligible_counts']['final_refit']:
-        raise ValueError('Refit counts differ from the frozen design')
+        raise ValueError('Refit counts differ from the saved evaluation metadata')
     rows = read_csv(output / 'predictions.csv')
     origins = audit_predictions(rows, run['models'], close, sessions, available)
     if (origins != design['common_origin_counts']['reserved_test']
             or origins != run['common_origins'] or len(rows) != run['prediction_rows']):
-        raise ValueError('Prediction counts differ from the frozen design or saved run')
+        raise ValueError('Prediction counts differ from the saved evaluation metadata or final-test run')
     return counts, origins, len(rows)
 
 

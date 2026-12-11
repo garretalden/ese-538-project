@@ -68,7 +68,6 @@ The script writes `reports/analysis_outputs/volatility_regimes.csv` from the sav
 - `reports/evaluation_design/`: timing example, label maturity, and eligible/excluded origins.
 - `reports/ridge_validation/`: validation MAEs, candidate scores, forecasts, plots, recursive trace, and fitted parameters.
 - `reports/validation_uncertainty/`: paired bootstrap intervals and block-length sensitivity.
-- `reports/frozen_design.md`: settings frozen before final test scoring, including changes since the early draft.
 - `reports/final_test/`: dated predictions, pooled test MAE in VIX points, and refit parameters and provenance.
 - `reports/test_uncertainty/`: pooled paired test intervals and block-length sensitivity.
 

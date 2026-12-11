@@ -82,9 +82,9 @@ def load_design(root=ROOT):
     counts = {h: len(indices) for h, indices in fitting.items()}
     if (counts != EXPECTED_FIT_COUNTS
             or {str(h): n for h, n in counts.items()} != design['fit_eligible_counts']['final_refit']):
-        raise ValueError('Refit case counts differ from the frozen design')
+        raise ValueError('Refit case counts differ from the expected counts or saved evaluation metadata')
     if len(origins) != EXPECTED_ORIGINS or len(origins) != design['common_origin_counts']['reserved_test']:
-        raise ValueError('Common test origin count differs from the frozen design')
+        raise ValueError('Common test origin count differs from the expected count or saved evaluation metadata')
     computed = [(str(sessions[i]), str(h), str(sessions[i - LAG + 1]), str(sessions[i + h]))
                 for i in origins for h in HORIZONS]
     saved = [(r['origin'], r['horizon'], r['input_start'], r['target'])
