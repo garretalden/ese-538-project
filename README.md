@@ -72,4 +72,4 @@ The script writes `reports/analysis_outputs/volatility_regimes.csv` from the sav
 - `reports/final_test/`: dated predictions, pooled test MAE in VIX points, and refit parameters and provenance.
 - `reports/test_uncertainty/`: pooled paired test intervals and block-length sensitivity.
 
-Scripts regenerate reports and evidence; saved `verification.txt` files document prior test runs and are not automatically refreshed by these commands. Calendar exclusions follow the documented chosen policy. Validation scores informed penalty selection; they are not final-test estimates. `archive/` preserves earlier feasibility work and is unnecessary for reproduction.
+Scripts regenerate reports and evidence. Calendar exclusions follow the documented policy. Validation scores informed penalty selection. The held-out comparison provides the final-test estimates. `archive/` preserves earlier feasibility work.

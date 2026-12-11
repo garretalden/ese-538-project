@@ -207,7 +207,6 @@ def main():
     fig.text(.5, .015, f'Source: frozen Cboe CSV · {len(origins):,} common origins · penalties selected on validation', ha='center', fontsize=8)
     fig.tight_layout(rect=(0, .05, 1, 1))
     fig.savefig(output / 'validation_mae.png', dpi=180)
-    fig.savefig(output / 'validation_mae.svg')
     plt.close(fig)
     lines = '\n'.join(f"- {r['strategy'].capitalize()}, {r['horizon']} days: **{r['mae']:.6f} VIX points**; n={r['cases']:,}; alpha={r['alpha'] if r['alpha'] is not None else 'not applicable'}." for r in metrics)
     report = f'''# Part 4 — Working baseline and ridge validation
@@ -232,9 +231,9 @@ The calendar convention and exclusions from Part 3 are retained. Missing or disp
 
 `predictions.csv` contains every dated actual, prediction, and absolute error. `recursive_trace.csv` records 20 steps at the first validation origin, including each input value and its observed-date or prediction-step provenance. `run.json` records selected model coefficients, training scalers, package versions, source checksum, and executed checks.
 
-Install dependencies: `uv pip install --python .venv/bin/python -r requirements-modeling.txt`.
+Install dependencies with `.venv/bin/python -m pip install -r requirements-modeling.txt`.
 
-Run `.venv/bin/python scripts/check_evaluation.py`, then `.venv/bin/python scripts/train_ridge.py`. Run model tests with `.venv/bin/python -m unittest discover -s scripts -p test_ridge.py -v`. All reported MAEs are independently recomputed from the exported prediction file. Test output is saved in `verification.txt` when run.
+Run `.venv/bin/python scripts/check_evaluation.py`, then `.venv/bin/python scripts/train_ridge.py`. Run model tests with `.venv/bin/python -m unittest discover -s scripts -p test_ridge.py -v`. All reported MAEs are independently recomputed from the exported prediction file.
 
 AI assistance: Codex wrote the implementation and drafted this report. Automated checks were run; independent student review of the timing example and rollout trace remains required. Calendar rules remain an explicit working convention.
 '''

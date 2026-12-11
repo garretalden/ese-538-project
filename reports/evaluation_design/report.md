@@ -34,7 +34,7 @@ Daily rolling forecasts have overlapping outcome windows, so do not treat errors
 
 ## Reproduction and status
 
-Install `requirements-audit.txt`, then run `.venv/bin/python scripts/check_evaluation.py`. Inputs are the frozen CSV and installed market-calendar rules; the source SHA-256 is `a9742d4deab98f7644bda10df92db0b6afbca17ccc8b64139c52ad2ca0963d42`. Calendar package version: 5.6.0. Generated: 2026-11-25T18:16:57.259188+00:00.
+Install dependencies with `.venv/bin/python -m pip install -r requirements-modeling.txt`, then run `.venv/bin/python scripts/check_evaluation.py`. Inputs are the frozen CSV and installed market-calendar rules; the source SHA-256 is `a9742d4deab98f7644bda10df92db0b6afbca17ccc8b64139c52ad2ca0963d42`. Calendar package version: 5.6.0. Generated: 2026-11-25T18:16:57.259188+00:00.
 
 `checks.json` records executed checks and fitting/eligibility counts. Companion CSVs contain the evidence cited above. Passing checks establish date ordering, label maturity, complete eligible windows, shared origins, and target-period containment. They do not establish predictive accuracy, validate a fitted scaler or recursive model implementation, or certify the calendar. Model fitting and results are generated separately in reports/ridge_validation for Part 4.
 

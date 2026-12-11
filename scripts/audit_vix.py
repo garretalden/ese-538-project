@@ -224,7 +224,7 @@ This policy excludes windows spanning the four missing sessions supported by bot
 
 ## Reproduction and evidence
 
-Install dependencies with `uv pip install --python .venv/bin/python -r requirements-audit.txt`, then run `.venv/bin/python scripts/audit_vix.py` from the project root. Optional arguments: `--source PATH` and `--output-dir PATH`. Outputs are this report, `audit.json`, `issues.csv`, `absent_weekdays.csv`, and `calendar_audit.csv`.
+Install dependencies with `.venv/bin/python -m pip install -r requirements-modeling.txt`, then run `.venv/bin/python scripts/audit_vix.py` from the project root. Optional arguments: `--source PATH` and `--output-dir PATH`. Outputs are this report, `audit.json`, `issues.csv`, `absent_weekdays.csv`, and `calendar_audit.csv`.
 
 Source SHA-256: `{result['source_sha256']}`.
 

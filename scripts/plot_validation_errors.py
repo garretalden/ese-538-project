@@ -46,8 +46,7 @@ def main():
              f'Source: saved validation predictions · n={len(rows):,} · Positive = overprediction; negative = underprediction',
              ha='center', fontsize=8)
     fig.tight_layout(rect=(0, .055, 1, 1))
-    for extension in ('png', 'svg'):
-        fig.savefig(output / f'direct_20_errors.{extension}', dpi=180)
+    fig.savefig(output / 'direct_20_errors.png', dpi=180)
     plt.close(fig)
     print(f'Generated signed-error plot and CSV for {len(rows):,} validation predictions in {output}')
 
